@@ -40,3 +40,17 @@ Eine mit der bestehenden Sites-Anwendung verknüpfte ChatGPT-Cloud-Aufgabe prüf
 Die Übernahme erfolgt **von GitHub zur Site**. Änderungen, die direkt an der Site vorgenommen werden, werden nicht automatisch nach GitHub zurückgeschrieben. Der bisherige Anwendungslink bleibt bestehen. Der erste unbeaufsichtigte Lauf steht nach der Einrichtung noch aus.
 
 Die ursprüngliche Dokumentation mit historischen Einschränkungen steht in [docs/README-ursprung.md](docs/README-ursprung.md). Weitere Implementierungsnotizen: [IMPLEMENTIERUNG.md](IMPLEMENTIERUNG.md).
+
+## Rollen testen ohne Passwort
+
+Die Schaltfläche „Benutzerrollen testen“ oder `/?test=1` öffnet sieben Testrollen.
+„Test-Abmelden / Rolle wechseln“ führt zur Rollenauswahl zurück. Es handelt sich
+um eine künstliche Abmeldung innerhalb des Tests; die ChatGPT-Anmeldung bleibt bestehen.
+
+Der Testmodus verwendet ausschließlich Beispieldaten im Arbeitsspeicher des Browsers.
+Rollenwechsel behalten diese Teständerungen bei; Neuladen und „Test zurücksetzen“
+setzen sie zurück. Die Fachlogik und Rollenrechte entsprechen der Betriebsanwendung.
+Dateiübertragung und Vollsicherungen sind im Testmodus deaktiviert. Es werden weder
+Passwortkonten erstellt noch produktive Datenbankrechte erweitert. Der Sites-Zugang
+zur bestehenden Anwendung bleibt erforderlich. Dieser Modus ersetzt keinen echten
+Mehrbenutzer- oder serverseitigen Anmeldungstest.
