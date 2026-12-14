@@ -37,3 +37,4 @@ Admin verwaltet Benutzer; Geschäftsführung, Disposition und Büro bearbeiten B
 
 ## Prüfung
 Erfolgreicher Produktionsbuild und TypeScript-Prüfung. SQLite-Migration, sämtliche Beispielrelationen, Fremdschlüssel und Konfliktabfrage lokal geprüft. Keine Browser-/End-to-End-Prüfung durchgeführt. Vor einem betrieblichen Echtbetrieb sind fachliche Abnahme, Mehrbenutzertests, Backup-/Wiederherstellungsverfahren und die noch benötigten Ausbaustufen erforderlich.
+

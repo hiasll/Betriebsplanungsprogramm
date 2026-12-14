@@ -1,4 +1,5 @@
 'use client';
+import {appFetch,isTestMode} from '@/lib/app-fetch';
 import {useRef,useState} from 'react';
 import {GripVertical} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -27,7 +28,7 @@ export default function DisplaySettings({employees,settings,onClose,onSaved}:any
     const command={action:'displaySettings',item},body=JSON.stringify(command);
     if(pending.current.body!==body)pending.current={body,key:crypto.randomUUID()};
     try{
-      const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command,requestId:pending.current.key})});
+      const r=await appFetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command,requestId:pending.current.key})});
       const result=await r.json();if(!r.ok)throw new Error(result.error||'Speichern fehlgeschlagen.');
       onSaved({...item,version:(version||0)+1});toast.success('Zeittafel-Einstellungen gespeichert');onClose();
     }catch(e:any){setError(e.message||'Verbindung unterbrochen. Bitte erneut speichern.');}finally{setBusy(false);}

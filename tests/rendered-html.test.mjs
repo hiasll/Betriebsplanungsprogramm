@@ -62,3 +62,10 @@ test('Planungszugang bietet bestehende und neue Aufträge an und zeigt Buchungsk
 test('CRM zeigt Statusfilter und blendet gesperrte und archivierte Kunden standardmäßig aus',async()=>{
  const {default:MasterData}=await vite.ssrLoadModule('/app/master-data.tsx');const data={customers:[{id:'a',name:'Aktiver Kunde'},{id:'b',name:'Gesperrter Kunde',customerStatus:'Gesperrt'},{id:'c',name:'Alter Kunde',customerStatus:'Archiviert'}]};const html=renderToStaticMarkup(React.createElement(MasterData,{kind:'customers',data,user:{role:'Admin'},onEdit(){},reload(){}}));for(const text of ['Kundenstatus','Aktiv','Gesperrt','Archiviert','Alle','Aktiver Kunde'])assert(html.includes(text));assert(!html.includes('Gesperrter Kunde'));assert(!html.includes('Alter Kunde'));
 });
+
+test('Produktionsbericht steht vor Material, zeigt mehrzeiligen Text und respektiert Leserechte',async()=>{
+ const {default:OrderLedger}=await vite.ssrLoadModule('/app/order-ledger.tsx');
+ const order={id:'o1',number:'1',customer:'c1',version:1,ledger:{materials:[],labor:[],machines:[],other:[],reports:[{id:'r',date:'2030-01-07',employee:'e1',text:'Zuschnitt fertig\nKanten entgratet <sicher>'}]}};
+ const data={employees:[{id:'e1',name:'Matthias'}],resources:[],inventory:[],customers:[]};
+ for(const role of ['Admin','Monteur']){const html=renderToStaticMarkup(React.createElement(OrderLedger,{order,data,user:{role},reload(){}}));assert(html.indexOf('id="ledger-reports"')<html.indexOf('id="ledger-materials"'));assert(html.includes('Kanten entgratet &lt;sicher&gt;'));assert(html.includes('Berichtsdatum'));assert.equal(html.includes('aria-label="Berichtszeile löschen"'),role==='Admin');}
+});

@@ -279,3 +279,15 @@ await check('Automatische Wartungen überspringen gesperrte Kunden und laufen na
  const result=await runMaintenanceJob(d,Date.parse('2030-01-15T12:00:00Z'));assert.equal(result.generated,0);assert.equal((await model(d)).maintenance.find(x=>x.id===p.id).nextDue,'2030-01-15');
  c=(await model(d)).customers.find(x=>x.id===c.id);await run(d,admin,{action:'save',kind:'customers',item:{...c,customerStatus:'Aktiv'}});assert.equal((await runMaintenanceJob(d,Date.parse('2030-01-15T12:00:00Z'))).generated,1);
 });
+
+test('Produktionsberichte bleiben am Auftrag gespeichert, ändern keine Stunden und lehnen ungültige Zeilen atomar ab',async()=>{
+ const d=await fixture();let m=await model(d),o=m.orders.find(o=>o.id==='o1');
+ const before=calculate(m,o.id),ledger={materials:[],labor:[],machines:[],other:[],reports:[{id:'report-1',date:'2030-01-07',employee:'e1',text:'Blech zugeschnitten\nKanten entgratet.'}]};
+ await run(d,admin,{action:'orderLedger',item:{order:o.id,version:o.version,ledger}});
+ m=await model(d);o=m.orders.find(o=>o.id==='o1');assert.deepEqual(o.ledger.reports,ledger.reports);assert.equal(calculate(m,o.id).actualHours,before.actualHours);assert.equal(calculate(m,o.id).ledger.total,0);
+ for(const row of [{text:' '},{employee:'unknown'},{date:'2030-02-30'},{text:'x'.repeat(10001)}]){
+ await assert.rejects(()=>run(d,admin,{action:'orderLedger',item:{order:o.id,version:o.version,ledger:{...ledger,reports:[{...ledger.reports[0],...row}]}}}));
+ assert.deepEqual((await model(d)).orders.find(x=>x.id===o.id).ledger.reports,ledger.reports);
+ }
+ await run(d,admin,{action:'orderLedger',item:{order:o.id,version:o.version,ledger:{...ledger,reports:[]}}});assert.deepEqual((await model(d)).orders.find(x=>x.id===o.id).ledger.reports,[]);
+});
